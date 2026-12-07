@@ -42,3 +42,25 @@ button:disabled { opacity: 0.4; cursor: default; }
 .login-card input { font: inherit; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
 .login-card .primary { background: var(--accent); color: var(--bg); border-color: var(--accent); padding: 10px; font-weight: 600; }
 .error { color: var(--err); font-size: 13px; }
+
+/* XTER-SCIFI */
+:root, :root[data-theme='dark'] {
+  --bg: #030504; --panel: #08110c; --border: #123524; --fg: #d1fadf; --muted: #6b9a7f;
+  --accent: #00e676; --ok: #00e676; --warn: #ffd54a; --err: #ff5252; --term-bg: #030504;
+}
+:root[data-theme='dark'] .header { background: linear-gradient(180deg, #0c1f15, #060d09); border-bottom-color: #00e67644; box-shadow: 0 1px 14px #00e67618; }
+:root[data-theme='dark'] .toolbar { background: linear-gradient(0deg, #0c1f15, #060d09); }
+:root[data-theme='dark'] .netpanel { background: #040a06; }
+:root[data-theme='dark'] .terminals::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,255,120,.035) 0 1px, transparent 1px 3px); }
+.logo-mark { background: linear-gradient(135deg, #00e676, #00b248); color: #021008; font-weight: 800; box-shadow: 0 0 10px #00e67666; }
+.logo-text { background: linear-gradient(90deg, #00e676, #b2ff59); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.status-connected { box-shadow: 0 0 8px #00e67666; }
+.header-actions button, .tab-btn, .add-tab { display: flex; align-items: center; justify-content: center; }
+.header-actions button:active, .toolbar button:active { background: #00e67633; }
+.tab.active { box-shadow: inset 0 -2px 0 var(--accent), 0 0 12px #00e67622; }
+.netpanel { display: flex; align-items: center; gap: 14px; padding: 6px 10px; border-bottom: 1px solid var(--border); font: 12px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.netpanel::-webkit-scrollbar { display: none; }
+.netpanel span { display: inline-flex; align-items: center; gap: 5px; }
+.netpanel b { color: var(--accent); font-weight: 600; }
+.np.good b { color: var(--ok); } .np.mid b { color: var(--warn); } .np.bad b { color: var(--err); }
+.spark { color: var(--accent); filter: drop-shadow(0 0 3px #00e67688); }

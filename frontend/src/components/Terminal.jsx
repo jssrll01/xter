@@ -3,9 +3,11 @@ import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
+import { STATS } from '../stats.js';
+import { banner } from '../banner.js';
 
 const THEMES = {
-  dark: { background: '#0d1117', foreground: '#e6edf3', cursor: '#58a6ff', selectionBackground: '#264f78' },
+  dark: { background: '#030504', foreground: '#d1fadf', cursor: '#00e676', selectionBackground: '#0f5132' },
   light: { background: '#ffffff', foreground: '#1f2328', cursor: '#0969da', selectionBackground: '#b6d6fb' },
 };
 
@@ -41,7 +43,7 @@ export default function Terminal({ id, active, config, fontSize, theme, applyMod
 
     const setStatus = (s) => live.current.onStatus(id, s);
     let ws = null, attempt = 0, timer = null, disposed = false, everOpen = false, ended = false;
-    const send = (obj) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); };
+    const send = (obj) => { if (ws && ws.readyState === 1) { const s = JSON.stringify(obj); STATS.tx += s.length; ws.send(s); } };
 
     const scheduleReconnect = () => {
       if (disposed) return;
@@ -63,10 +65,11 @@ export default function Terminal({ id, active, config, fontSize, theme, applyMod
         setStatus('connected');
         send({ type: 'resize', cols: term.cols, rows: term.rows });
         if (everOpen) term.write('\r\n\x1b[32m[reconnected - new shell session]\x1b[0m\r\n');
+        else term.write(banner(term.cols));
         everOpen = true;
       };
       sock.onmessage = (e) => {
-        try { const m = JSON.parse(e.data); if (m.type === 'output') term.write(m.data); } catch {}
+        try { const m = JSON.parse(e.data); if (m.type === 'output') { STATS.rx += e.data.length; term.write(m.data); } else if (m.type === 'pong') STATS.ms = Math.round(performance.now() - m.t); } catch {}
       };
       sock.onerror = () => {};
       sock.onclose = (ev) => {
@@ -83,7 +86,7 @@ export default function Terminal({ id, active, config, fontSize, theme, applyMod
       send({ type: 'input', data: live.current.applyMods(d) });
     });
     term.onResize(({ cols, rows }) => send({ type: 'resize', cols, rows }));
-    registerApi(id, { send: (d) => send({ type: 'input', data: d }), focus: () => term.focus() });
+    registerApi(id, { send: (d) => send({ type: 'input', data: d }), raw: (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }, focus: () => term.focus() });
 
     const ro = new ResizeObserver(doFit);
     ro.observe(hostRef.current);

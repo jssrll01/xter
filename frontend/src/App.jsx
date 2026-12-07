@@ -3,6 +3,8 @@ import Terminal from './components/Terminal.jsx';
 import TabBar from './components/TabBar.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
 import Toolbar from './components/Toolbar.jsx';
+import NetPanel from './components/NetPanel.jsx';
+import * as I from './components/Icons.jsx';
 
 const MAX_TABS = 5;
 const LABEL = { connected: 'Connected', connecting: 'Connecting', reconnecting: 'Reconnecting', offline: 'Offline' };
@@ -81,15 +83,19 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <div className="logo"><span className="logo-mark">&gt;_</span>XTer</div>
+        <div className="logo"><span className="logo-mark">&gt;_$</span><span className="logo-text">xter</span></div>
         <span className={'status status-' + status}>{LABEL[status]}</span>
         <div className="header-actions">
-          <button onClick={() => setFontSize((f) => Math.max(8, f - 1))}>A-</button>
-          <button onClick={() => setFontSize((f) => Math.min(32, f + 1))}>A+</button>
-          <button onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>{theme === 'dark' ? '☀' : '☾'}</button>
-          <button onClick={logout} title="Log out">⏻</button>
+          <button onClick={() => setFontSize((f) => Math.max(8, f - 1))} title="Smaller font"><I.ZoomOut /></button>
+          <button onClick={() => setFontSize((f) => Math.min(32, f + 1))} title="Larger font"><I.ZoomIn /></button>
+          <button onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>{theme === 'dark' ? <I.Sun /> : <I.Moon />}</button>
+          <button onClick={logout} title="Log out"><I.Power /></button>
         </div>
       </header>
+      <NetPanel
+        status={status}
+        onPing={() => { const a = apis.current[activeId]; if (a) a.raw({ type: 'ping', t: performance.now() }); }}
+      />
       <TabBar tabs={tabs} activeId={activeId} statuses={statuses} canAdd={tabs.length < MAX_TABS}
         onSelect={setActiveId} onAdd={addTab} onClose={closeTab} onRename={renameTab} />
       <main className="terminals">

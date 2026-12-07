@@ -42,6 +42,8 @@ function clampInt(v, def, min, max) {
 function createShell(cols, rows) {
   const env = Object.assign({}, process.env, { TERM: 'xterm-256color', COLORTERM: 'truecolor', COLUMNS: String(cols), LINES: String(rows) });
   delete env.XTER_TOKEN;
+  env.PS1 = '\\[\\e[1;32m\\]xter\\[\\e[0m\\]:\\[\\e[36m\\]\\w\\[\\e[0m\\]\\$ ';
+  env.PROMPT_COMMAND = 'PS1="\\[\\e[1;32m\\]xter\\[\\e[0m\\]:\\[\\e[36m\\]\\w\\[\\e[0m\\]\\$ "';
   const cwd = os.homedir();
   if (pty) {
     try {
@@ -114,6 +116,7 @@ wss.on('connection', (ws, req) => {
     if (!m || typeof m !== 'object') return;
     if (m.type === 'input' && typeof m.data === 'string') shell.write(m.data);
     else if (m.type === 'resize') shell.resize(clampInt(m.cols, 80, 1, 500), clampInt(m.rows, 24, 1, 500));
+    else if (m.type === 'ping') send({ type: 'pong', t: m.t });
   });
   const cleanup = () => { shell.kill(); release(); };
   ws.on('close', cleanup);
