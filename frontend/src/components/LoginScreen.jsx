@@ -18,7 +18,7 @@ export default function LoginScreen({ initialUrl, error, onLogin }) {
           <input value={url} onChange={(e) => setUrl(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck="false" />
         </label>
         <label>Token
-          <input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck="false" placeholder="XTER_TOKEN from backend/.env" />
+          <input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck="false" placeholder="XTER SERVER TOKEN" />
         </label>
         {error && <div className="error">{error}</div>}
         <button className="primary" type="submit">Connect</button>
